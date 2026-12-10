@@ -1,0 +1,24 @@
+# Base Streamlit theme. These colours style the built-in widgets (inputs,
+# focus rings, checkboxes, tables); assets/style.css adds the rest.
+[theme]
+base = "light"
+primaryColor = "#641E35"
+backgroundColor = "#F7F1E8"
+secondaryBackgroundColor = "#EFE6DA"
+textColor = "#292526"
+borderColor = "#E6DACB"
+baseRadius = "6px"
+font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#4A1527"
+secondaryBackgroundColor = "#5A1A30"
+textColor = "#F7F1E8"
+primaryColor = "#C98D91"
+borderColor = "#641E35"
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

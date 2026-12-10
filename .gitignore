@@ -1,14 +1,40 @@
-# Python
+# ---- Python ----
 __pycache__/
 *.py[cod]
-.venv/
-.pytest_cache/
+*.egg-info/
+build/
+dist/
 
-# Local databases (personal financial data stays on your machine)
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+
+# ---- Testing / coverage ----
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ---- Local databases (personal financial data stays on your machine) ----
+# The app creates stingyman.db automatically on first run.
+# demo.db can be rebuilt with: python seed_demo_data.py
 *.db
 *.db-journal
+*.sqlite
+*.sqlite3
 
-# Editors / OS
+# ---- Secrets and environment files ----
+.env
+.env.*
+.streamlit/secrets.toml
+
+# ---- Exports created while using the app ----
+stingyman-transactions-*.csv
+
+# ---- Editors, tools and OS files ----
 .vscode/
+.idea/
+.claude/
 .DS_Store
 Thumbs.db
+desktop.ini

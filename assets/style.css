@@ -1,64 +1,404 @@
+/* =====================================================================
+   STINGYMAN — Burgundy & Ivory
+   Shared styles for every page. Colours are defined once as variables.
+   ===================================================================== */
 
-/* STINGYMAN - BURGUNDY & IVORY THEME */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Libre+Caslon+Display&display=swap");
 
-.stApp {
-    background-color: #F7F1E8;
-    color: #292526;
+:root {
+    --burgundy: #641E35;
+    --burgundy-dark: #4A1527;
+    --burgundy-soft: #F1E3E2;
+    --ivory: #F7F1E8;
+    --paper: #FFFDF9;
+    --rose: #C98D91;
+    --rose-light: #EBD5D3;
+    --charcoal: #292526;
+    --muted: #6F6567;
+    --border: #E6DACB;
+    --positive: #3F6B4E;
+    --positive-soft: #E7EEE6;
+    --warning: #9A6A1F;
+    --warning-soft: #F6ECD9;
+    --negative: #9B2C3F;
+    --negative-soft: #F5E1E3;
+    --shadow: 0 1px 2px rgba(41, 37, 38, 0.04), 0 4px 16px rgba(41, 37, 38, 0.04);
+    --serif: "Libre Caslon Display", Georgia, "Times New Roman", serif;
+    --sans: "Inter", "Segoe UI", system-ui, sans-serif;
 }
+
+/* ---------- Base layout --------------------------------------------- */
+
+html, body, .stApp, [data-testid="stAppViewContainer"] {
+    font-family: var(--sans);
+    color: var(--charcoal);
+}
+.stApp p, .stApp label, .stApp input, .stApp button { font-family: var(--sans); }
+
+.stApp { background: var(--ivory); }
+
+[data-testid="stHeader"] { background: transparent; }
+
+[data-testid="stMainBlockContainer"], .block-container {
+    max-width: 1180px;
+    padding-top: 2.5rem;
+    padding-bottom: 4rem;
+}
+
+h1, h2, h3, h4 { font-family: var(--sans); color: var(--charcoal); letter-spacing: -0.01em; }
+
+/* Numbers line up in columns. */
+.sm-card-value, .sm-activity-amount, [data-testid="stDataFrame"] { font-variant-numeric: tabular-nums; }
+
+hr { border-color: var(--border) !important; }
+
+/* ---------- Sidebar navigation -------------------------------------- */
 
 [data-testid="stSidebar"] {
-    background-color: #641E35;
+    background: var(--burgundy-dark);
+    border-right: 1px solid var(--burgundy);
 }
 
-[data-testid="stSidebar"] * {
-    color: #F7F1E8;
+[data-testid="stSidebar"] [data-testid="stSidebarContent"] { padding-top: 0.5rem; }
+
+.sm-brand { padding: 0.25rem 0 1.5rem; }
+.sm-brand-name {
+    font-family: var(--serif);
+    font-size: 1.9rem;
+    color: var(--ivory);
+    line-height: 1;
+}
+.sm-brand-tag {
+    margin-top: 0.45rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--rose);
+}
+.sm-nav-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(247, 241, 232, 0.55);
+    margin: 0 0 0.4rem 0.1rem;
 }
 
-h1, h2, h3 {
-    color: #641E35;
-    font-weight: 700;
+/* The page selector is a radio group restyled as a navigation list. */
+[data-testid="stSidebar"] [role="radiogroup"] { gap: 2px; width: 100%; }
+[data-testid="stSidebar"] [role="radiogroup"] > div { width: 100%; }
+[data-testid="stSidebar"] [data-testid="stRadioOption"] {
+    width: 100%;
+    margin: 0;
+    padding: 0.6rem 0.8rem;
+    border-radius: 4px;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+    transition: background 120ms ease;
+}
+/* Hide the radio circle: the first child of the option's content wrapper. */
+[data-testid="stSidebar"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) {
+    display: none;
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"] p {
+    font-size: 0.92rem;
+    color: rgba(247, 241, 232, 0.78);
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:hover { background: rgba(247, 241, 232, 0.06); }
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"],
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked) {
+    background: rgba(247, 241, 232, 0.10);
+    border-left-color: var(--rose);
+}
+[data-testid="stSidebar"] [data-testid="stRadioOption"][data-selected="true"] p,
+[data-testid="stSidebar"] [data-testid="stRadioOption"]:has(input:checked) p {
+    color: var(--ivory);
+    font-weight: 600;
 }
 
-div[data-testid="stMetric"] {
-    background-color: #FFFFFF;
-    border: 1px solid #E9DDD8;
-    padding: 22px;
-    border-radius: 14px;
+.sm-sidebar-footer {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(247, 241, 232, 0.12);
+    font-size: 0.78rem;
+    color: rgba(247, 241, 232, 0.6);
+}
+.sm-sidebar-footer strong { color: var(--ivory); font-weight: 600; }
+.sm-demo-badge {
+    display: inline-block;
+    margin-bottom: 0.6rem;
+    padding: 0.15rem 0.5rem;
+    border: 1px solid var(--rose);
+    border-radius: 3px;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--rose);
 }
 
-div[data-testid="stMetricLabel"] {
-    color: #77716F;
+/* ---------- Page headers and sections ------------------------------- */
+
+.sm-page-header { margin-bottom: 1.75rem; }
+.sm-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--burgundy);
+    margin-bottom: 0.35rem;
+}
+.sm-title {
+    font-family: var(--serif) !important;
+    font-weight: 400 !important;
+    font-size: 2.5rem !important;
+    line-height: 1.1 !important;
+    color: var(--charcoal) !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    letter-spacing: -0.01em;
+}
+.sm-subtitle { margin: 0.5rem 0 0; color: var(--muted); font-size: 0.98rem; }
+
+.sm-section { margin: 2.25rem 0 0.9rem; }
+.sm-section-title {
+    font-size: 1rem !important;
+    font-weight: 600 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.sm-section-caption { margin: 0.2rem 0 0; color: var(--muted); font-size: 0.86rem; }
+
+/* ---------- Summary cards ------------------------------------------- */
+
+.sm-card {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--rose-light);
+    border-radius: 4px;
+    padding: 1.1rem 1.2rem 1rem;
+    box-shadow: var(--shadow);
+    height: 100%;
+    min-height: 118px;
+    container-type: inline-size;
+}
+.sm-card--highlight { border-top-color: var(--burgundy); }
+.sm-card-label {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.sm-card-value {
+    margin-top: 0.55rem;
+    /* Sized relative to the card's own width (container query units), so long
+       amounts shrink to fit instead of being cut off or split across lines. */
+    font-size: clamp(0.95rem, 11.5cqi, 1.6rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--charcoal);
+    white-space: nowrap;
+}
+.sm-card--highlight .sm-card-value { color: var(--burgundy); }
+.sm-card-note { margin-top: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+
+.sm-tone-positive { color: var(--positive); }
+.sm-tone-negative { color: var(--negative); }
+.sm-tone-warning  { color: var(--warning); }
+.sm-tone-neutral  { color: var(--muted); }
+
+/* ---------- Panels (bordered Streamlit containers) ------------------ */
+
+[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]) {
+    border-color: var(--border);
+}
+div[data-testid="stVerticalBlock"][class*="st-key-panel"],
+div[class*="st-key-panel"] {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.1rem 1.25rem;
+    box-shadow: var(--shadow);
 }
 
-div[data-testid="stMetricValue"] {
-    color: #641E35;
+/* ---------- Insights ------------------------------------------------ */
+
+.sm-insights { list-style: none; padding: 0; margin: 0; }
+.sm-insight {
+    padding: 0.8rem 0 0.8rem 0.9rem;
+    border-left: 2px solid var(--border);
+    margin: 0 0 0.6rem;
+}
+.sm-insight:last-child { margin-bottom: 0; }
+.sm-tone-border-positive { border-left-color: var(--positive); }
+.sm-tone-border-warning  { border-left-color: var(--warning); }
+.sm-tone-border-neutral  { border-left-color: var(--rose); }
+.sm-insight-title {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.sm-insight-text { margin-top: 0.2rem; font-size: 0.93rem; line-height: 1.45; color: var(--charcoal); }
+
+/* ---------- Recent activity ----------------------------------------- */
+
+.sm-activity { list-style: none; padding: 0; margin: 0; }
+.sm-activity-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border);
+    margin: 0;
+}
+.sm-activity-row:last-child { border-bottom: none; }
+.sm-activity-desc { font-weight: 500; font-size: 0.93rem; }
+.sm-activity-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+.sm-activity-amount { font-weight: 600; white-space: nowrap; }
+.sm-amount-in  { color: var(--positive); }
+.sm-amount-out { color: var(--charcoal); }
+
+/* ---------- Budget progress bar ------------------------------------- */
+
+.sm-progress {
+    position: relative;
+    height: 10px;
+    background: var(--rose-light);
+    border-radius: 2px;
+    overflow: visible;
+    margin-top: 0.5rem;
+}
+.sm-progress-fill { height: 100%; border-radius: 2px; background: var(--burgundy); }
+.sm-progress-fill.sm-level-warning { background: var(--warning); }
+.sm-progress-fill.sm-level-over { background: var(--negative); }
+.sm-progress-marker {
+    position: absolute;
+    top: -4px;
+    width: 1px;
+    height: 18px;
+    background: var(--charcoal);
+    opacity: 0.45;
+}
+.sm-progress-scale {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    height: 1rem;
+}
+.sm-progress-scale span:nth-child(2) { position: absolute; transform: translateX(-50%); }
+
+/* ---------- Banners and empty states -------------------------------- */
+
+.sm-banner {
+    padding: 0.8rem 1rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    border-left-width: 3px;
+    background: var(--paper);
+    font-size: 0.92rem;
+    margin: 0.75rem 0;
+}
+.sm-banner-positive { border-left-color: var(--positive); background: var(--positive-soft); }
+.sm-banner-warning  { border-left-color: var(--warning); background: var(--warning-soft); }
+.sm-banner-negative { border-left-color: var(--negative); background: var(--negative-soft); }
+.sm-banner-neutral  { border-left-color: var(--rose); }
+
+.sm-empty {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--muted);
+}
+.sm-empty-title { font-weight: 600; color: var(--charcoal); margin-bottom: 0.3rem; }
+.sm-empty p { margin: 0; font-size: 0.92rem; }
+
+/* ---------- Forms and inputs ---------------------------------------- */
+
+[data-testid="stForm"] {
+    background: var(--paper);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem 1.5rem 1.25rem;
+    box-shadow: var(--shadow);
 }
 
-.stButton > button {
-    background-color: #641E35;
-    color: white;
-    border-radius: 8px;
-    border: none;
-    padding: 10px 18px;
+[data-testid="stWidgetLabel"] p {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--charcoal);
 }
 
-.stButton > button:hover {
-    background-color: #852B49;
-    color: white;
-    border: none;
+[data-baseweb="input"], [data-baseweb="select"] > div, [data-baseweb="textarea"] {
+    background: var(--paper) !important;
+    border-color: var(--border) !important;
 }
 
-.stTextInput input,
-.stNumberInput input,
-.stSelectbox div[data-baseweb="select"] {
-    border-radius: 8px;
+/* Primary buttons in burgundy, secondary buttons outlined. */
+.stButton > button, .stFormSubmitButton > button, .stDownloadButton > button {
+    border-radius: 4px;
+    font-weight: 600;
+    padding: 0.5rem 1.1rem;
+    box-shadow: none;
 }
+.stButton > button[kind="primary"], .stFormSubmitButton > button,
+.stDownloadButton > button {
+    background: var(--burgundy);
+    border: 1px solid var(--burgundy);
+    color: var(--ivory);
+}
+.stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover,
+.stDownloadButton > button:hover {
+    background: var(--burgundy-dark);
+    border-color: var(--burgundy-dark);
+    color: var(--ivory);
+}
+.stButton > button[kind="secondary"] {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--charcoal);
+}
+.stButton > button[kind="secondary"]:hover { border-color: var(--burgundy); color: var(--burgundy); }
+
+/* Segmented type selector */
+[data-testid="stButtonGroup"] button { border-radius: 4px; }
+
+/* ---------- Tables, tabs, expanders --------------------------------- */
 
 [data-testid="stDataFrame"] {
-    border: 1px solid #E9DDD8;
-    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--paper);
+    overflow: hidden;
 }
 
-hr {
-    border-color: #E9DDD8;
+[data-testid="stTabs"] [role="tablist"] { gap: 1.5rem; border-bottom: 1px solid var(--border); }
+[data-testid="stTabs"] button[role="tab"] { padding: 0.6rem 0; }
+[data-testid="stTabs"] button[role="tab"] p { font-weight: 600; font-size: 0.9rem; }
+
+[data-testid="stExpander"] details {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--paper);
 }
+
+/* ---------- Small screens ------------------------------------------- */
+
+@media (max-width: 640px) {
+    [data-testid="stMainBlockContainer"], .block-container { padding-top: 1.5rem; }
+    .sm-title { font-size: 2rem !important; }
+    .sm-card-value { font-size: 1.35rem; }
+}
+
+/* Streamlit sets its own paragraph size inside Markdown; these win over it. */
+.stApp .sm-section-caption { font-size: 0.86rem; color: var(--muted); }
+.stApp .sm-subtitle { font-size: 0.98rem; color: var(--muted); }
+.stApp .sm-empty p { font-size: 0.92rem; color: var(--muted); }
+.sm-card-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sm-card + div, [data-testid="stHorizontalBlock"] + [data-testid="stHorizontalBlock"] { margin-top: 0.25rem; }

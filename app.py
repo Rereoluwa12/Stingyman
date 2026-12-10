@@ -1,74 +1,75 @@
+"""
+Stingyman — personal finance tracker.
 
+Entry point: sets up the page, loads the theme and routes to the selected
+page. Run with:  python -m streamlit run app.py
+"""
 
-import streamlit as st
 from pathlib import Path
 
-from database import initialize_database, initialize_budget_table
+import streamlit as st
+
+from components.analytics import show_analytics
+from components.budget import show_budget
 from components.dashboard import show_dashboard
 from components.transactions import show_add_transaction, show_transactions
-from components.analytics import show_analytics, show_budget
+from components.ui import load_css, show_flash
+from database import DatabaseError, initialize_database, is_demo_database
 
-
-# PAGE CONFIGURATION
 st.set_page_config(
     page_title="Stingyman",
-    page_icon="💰",
+    page_icon=str(Path(__file__).resolve().parent / "assets" / "favicon.svg"),
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
+PAGES = {
+    "Dashboard": show_dashboard,
+    "Transactions": show_transactions,
+    "Add Transaction": show_add_transaction,
+    "Analytics": show_analytics,
+    "Budget": show_budget,
+}
 
-# INITIALIZE DATABASE
-initialize_database()
-initialize_budget_table()
+load_css()
+
+try:
+    initialize_database()
+except DatabaseError as error:
+    st.error(f"Stingyman could not open its database. {error}")
+    st.stop()
 
 
-# LOAD CUSTOM CSS
-css_file = Path("assets/style.css")
+# ---------------------------------------------------------------------------
+# Sidebar
+# ---------------------------------------------------------------------------
 
-if css_file.exists():
-    with open(css_file, "r", encoding="utf-8") as file:
-        st.markdown(
-            f"<style>{file.read()}</style>",
-            unsafe_allow_html=True
-        )
-
-
-# SIDEBAR
 with st.sidebar:
-    st.markdown("# STINGYMAN")
-    st.caption("PERSONAL FINANCE MANAGER")
-
-    st.divider()
-
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Dashboard",
-            "Transactions",
-            "Add Transaction",
-            "Analytics",
-            "Budget"
-        ]
+    st.markdown(
+        '<div class="sm-brand"><div class="sm-brand-name">Stingyman</div>'
+        '<div class="sm-brand-tag">Personal finance</div></div>'
+        '<div class="sm-nav-label">Menu</div>',
+        unsafe_allow_html=True,
     )
 
-    st.divider()
+    # Other pages can jump here by setting st.session_state["nav"] before a rerun.
+    page = st.radio("Navigation", list(PAGES), key="nav", label_visibility="collapsed")
 
-    st.caption("Take control of your money.")
+    demo_badge = '<div class="sm-demo-badge">Demo data</div><br>' if is_demo_database() else ""
+    st.markdown(
+        f'<div class="sm-sidebar-footer">{demo_badge}'
+        '<strong>Spend with intent.</strong><br>Every naira, accounted for.</div>',
+        unsafe_allow_html=True,
+    )
 
 
-# PAGE ROUTING
-if page == "Dashboard":
-    show_dashboard()
+# ---------------------------------------------------------------------------
+# Page routing
+# ---------------------------------------------------------------------------
 
-elif page == "Transactions":
-    show_transactions()
+show_flash()
 
-elif page == "Add Transaction":
-    show_add_transaction()
-
-elif page == "Analytics":
-    show_analytics()
-
-elif page == "Budget":
-    show_budget()
+try:
+    PAGES[page]()
+except DatabaseError as error:
+    st.error(f"Something went wrong while talking to the database. {error}")

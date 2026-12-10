@@ -1,102 +1,81 @@
+"""Dashboard: balance, this month at a glance, insights and recent activity."""
+
+from datetime import date
 
 import streamlit as st
-import pandas as pd
-import plotly.express as px
-from database import get_transactions
+
+from components import charts, ui
+from database import get_budget, get_transactions
+from services import finance
 
 
 def show_dashboard():
+    today = date.today()
+    month = finance.month_key(today)
+    month_name = finance.month_label(month)
 
-    st.title("Financial Overview")
-    st.caption("Welcome back. Here's how your money is looking.")
+    ui.page_header("Overview", "Here is where your money stands today.",
+                   eyebrow=today.strftime("%A, %d %B %Y"))
 
     df = get_transactions()
-
     if df.empty:
-        income = 0
-        expenses = 0
+        ui.empty_state("No transactions yet",
+                       "Add your first income or expense and your overview will appear here.")
+        st.button("Add a transaction", type="primary",
+                  on_click=ui.go_to, args=("Add Transaction",))
+        return
+
+    totals = finance.calculate_totals(df)
+    summary = finance.monthly_summary(df)
+    comparison = finance.compare_months(summary, month)
+    this_month = comparison["current"]
+    budget = get_budget(month)
+    status = finance.budget_status(budget, this_month["expenses"], month, today)
+    previous_name = finance.month_label(finance.previous_month(month)).split()[0]
+
+    # --- Summary cards ----------------------------------------------------
+    income_note, income_tone = ui.change_note(comparison["change"]["income"], previous_name)
+    expense_note, expense_tone = ui.change_note(
+        comparison["change"]["expenses"], previous_name, higher_is_good=False)
+    if status.level == "unset":
+        budget_value, budget_note, budget_tone = "Not set", "Set one on the Budget page", "neutral"
     else:
-        income = df[df["transaction_type"] == "Income"]["amount"].sum()
-        expenses = df[df["transaction_type"] == "Expense"]["amount"].sum()
+        budget_value = finance.format_percent(status.utilisation)
+        budget_note = (f"{finance.format_money(status.remaining)} left" if status.remaining >= 0
+                       else f"{finance.format_money(-status.remaining)} over")
+        budget_tone = {"over": "negative", "warning": "warning"}.get(status.level, "positive")
 
-    balance = income - expenses
+    ui.stat_row([
+        ui.stat_card("Available balance", finance.format_money(totals["balance"]),
+                     f"{finance.format_money(totals['income'])} in · "
+                     f"{finance.format_money(totals['expenses'])} out", highlight=True),
+        ui.stat_card(f"Income · {month_name.split()[0]}",
+                     finance.format_money(this_month["income"]), income_note, income_tone),
+        ui.stat_card(f"Spending · {month_name.split()[0]}",
+                     finance.format_money(this_month["expenses"]), expense_note, expense_tone),
+        ui.stat_card("Budget used", budget_value, budget_note, budget_tone),
+    ])
 
-    col1, col2, col3 = st.columns(3)
+    # --- Insights and spending breakdown ----------------------------------
+    left, right = st.columns([1, 1], gap="large")
+    with left:
+        ui.section_title("Insights", f"What stands out in {month_name}")
+        ui.insight_list(finance.generate_insights(df, budget, today))
 
-    col1.metric("Total Income", f"₦{income:,.2f}")
-    col2.metric("Total Expenses", f"₦{expenses:,.2f}")
-    col3.metric("Available Balance", f"₦{balance:,.2f}")
-
-    st.divider()
-
-    st.subheader("Spending Breakdown")
-
-    if not df.empty:
-
-        expense_data = df[df["transaction_type"] == "Expense"]
-
-        if not expense_data.empty:
-
-            category_data = (
-                expense_data.groupby("category")["amount"]
-                .sum()
-                .reset_index()
-            )
-
-            fig = px.pie(
-                category_data,
-                names="category",
-                values="amount",
-                hole=0.6,
-                color_discrete_sequence=[
-                    "#641E35",
-                    "#C98D91",
-                    "#A76D7B",
-                    "#D8B7B2",
-                    "#292526"
-                ]
-            )
-
-            fig.update_layout(
-                paper_bgcolor="#F7F1E8",
-                plot_bgcolor="#F7F1E8",
-                font_color="#292526",
-                margin=dict(t=20, b=20, l=20, r=20)
-            )
-
-            st.plotly_chart(fig, use_container_width=True)
-
+    with right:
+        breakdown = finance.category_breakdown(df, month)
+        period_caption = f"Expenses by category, {month_name}"
+        if breakdown.empty:
+            breakdown = finance.category_breakdown(df)
+            period_caption = "Expenses by category, all time"
+        ui.section_title("Where your money goes", period_caption)
+        if breakdown.empty:
+            ui.empty_state("No expenses yet", "Spending by category will appear here.")
         else:
-            st.info("No expenses recorded yet.")
+            ui.show_chart(charts.category_bars(breakdown.head(6)))
 
-    else:
-        st.info("Add your first transaction to see your spending breakdown.")
-
-    st.divider()
-
-    st.subheader("Recent Transactions")
-
-    if not df.empty:
-
-        recent = df.head(5).copy()
-
-        recent["amount"] = recent.apply(
-            lambda row: ("+" if row["transaction_type"] == "Income" else "-")
-            + f"₦{row['amount']:,.2f}",
-            axis=1
-        )
-
-        st.dataframe(
-            recent[[
-                "transaction_date",
-                "description",
-                "category",
-                "transaction_type",
-                "amount"
-            ]],
-            use_container_width=True,
-            hide_index=True
-        )
-
-    else:
-        st.info("Your recent transactions will appear here.")
+    # --- Recent activity ---------------------------------------------------
+    ui.section_title("Recent activity", "Your five latest transactions")
+    with st.container(key="panel_recent"):
+        ui.transaction_list(df.head(5))
+    st.button("View all transactions", on_click=ui.go_to, args=("Transactions",))
