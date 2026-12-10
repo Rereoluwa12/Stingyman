@@ -34,7 +34,6 @@ stingyman-transactions-*.csv
 # ---- Editors, tools and OS files ----
 .vscode/
 .idea/
-.claude/
 .DS_Store
 Thumbs.db
 desktop.ini

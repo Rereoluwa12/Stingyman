@@ -31,7 +31,22 @@ PAGES = {
     "Budget": show_budget,
 }
 
+# Short names for links such as http://localhost:8501/?page=analytics
+PAGE_LINKS = {
+    "dashboard": "Dashboard",
+    "transactions": "Transactions",
+    "add": "Add Transaction",
+    "analytics": "Analytics",
+    "budget": "Budget",
+}
+
 load_css()
+
+# On the first load of a session, open the page named in the URL (if any).
+if "nav" not in st.session_state:
+    requested = PAGE_LINKS.get(str(st.query_params.get("page", "")).lower())
+    if requested:
+        st.session_state["nav"] = requested
 
 try:
     initialize_database()

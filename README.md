@@ -4,6 +4,30 @@
 
 Stingyman is a local-first web application built with Python and Streamlit. All data is stored in a SQLite database on your own machine; nothing is sent anywhere.
 
+![Stingyman overview dashboard](docs/screenshots/dashboard.png)
+
+---
+
+## Screenshots
+
+*All screenshots use the generated demo data (see [Try it with demo data](#try-it-with-demo-data)).*
+
+**Analytics:** monthly income, expenses and savings compared with the previous month
+
+![Analytics page](docs/screenshots/analytics.png)
+
+**Budget:** utilisation, an 80% warning mark, a daily allowance and budget vs actual spending
+
+![Budget page](docs/screenshots/budget.png)
+
+**Transactions:** search, filters, live totals and CSV export; select a row to edit or delete it
+
+![Transactions page](docs/screenshots/transactions.png)
+
+**Add a transaction:** validated form with categories that match the transaction type
+
+![Add transaction page](docs/screenshots/add.png)
+
 ---
 
 ## Features
@@ -49,6 +73,7 @@ Stingyman/
 │   ├── style.css             # Burgundy & Ivory theme
 │   └── favicon.svg
 ├── .streamlit/config.toml    # Base Streamlit theme
+├── docs/screenshots/         # Images used in this README
 ├── seed_demo_data.py         # Builds demo.db with six months of sample data
 ├── tests/                    # pytest suite for the finance logic and database layer
 ├── requirements.txt
@@ -74,6 +99,8 @@ python -m streamlit run app.py
 ```
 
 The app opens at <http://localhost:8501>. The database (`stingyman.db`) is created automatically on first run.
+
+Each page can also be opened directly with a link, for example `http://localhost:8501/?page=analytics` (pages: `dashboard`, `transactions`, `add`, `analytics`, `budget`).
 
 > If PowerShell blocks `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
