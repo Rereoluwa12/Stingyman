@@ -1,0 +1,64 @@
+
+/* STINGYMAN - BURGUNDY & IVORY THEME */
+
+.stApp {
+    background-color: #F7F1E8;
+    color: #292526;
+}
+
+[data-testid="stSidebar"] {
+    background-color: #641E35;
+}
+
+[data-testid="stSidebar"] * {
+    color: #F7F1E8;
+}
+
+h1, h2, h3 {
+    color: #641E35;
+    font-weight: 700;
+}
+
+div[data-testid="stMetric"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E9DDD8;
+    padding: 22px;
+    border-radius: 14px;
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #77716F;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #641E35;
+}
+
+.stButton > button {
+    background-color: #641E35;
+    color: white;
+    border-radius: 8px;
+    border: none;
+    padding: 10px 18px;
+}
+
+.stButton > button:hover {
+    background-color: #852B49;
+    color: white;
+    border: none;
+}
+
+.stTextInput input,
+.stNumberInput input,
+.stSelectbox div[data-baseweb="select"] {
+    border-radius: 8px;
+}
+
+[data-testid="stDataFrame"] {
+    border: 1px solid #E9DDD8;
+    border-radius: 12px;
+}
+
+hr {
+    border-color: #E9DDD8;
+}
